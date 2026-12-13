@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#111614">
+<title>Apex Pass — Alpine Driving</title>
+<link rel="preload" href="assets/hero.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body class="first">
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 2q4 1 4 6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 3.8Q5 1.5 7.1 2.7L21 11q1.6 1 0 2L7.1 21.3Q5 22.5 5 20.2Z"/></symbol>
+<symbol id="garage" viewBox="0 0 24 24"><path d="M3 11 5.3 5.7Q5.6 5 7 5h10q1.4 0 1.7.7L21 11m-18 0h18m-18 0-1 2v5h20v-5l-1-2m-18 0L1.3 9.5m19.7 1.5 1.7-1.5M5 14l2 .4M19 14l-2 .4M3 18v2h2v-2m14 0v2h2v-2"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M10 2h4l.65 2.5 2.5 1.4 2.5-.6 2 3.4-1.85 1.9v2.8l1.85 1.9-2 3.4-2.5-.6-2.5 1.4L14 22h-4l-.65-2.5-2.5-1.4-2.5.6-2-3.4 1.85-1.9v-2.8L2.35 8.7l2-3.4 2.5.6 2.5-1.4Z"/><circle cx="12" cy="12" r="3.6"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m0-5-5 5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="reduce" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11H2V8q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.4 7m-2-13v6h6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9m-17-2v12h5v-7h4v7h5V9"/></symbol>
+<symbol id="enter" viewBox="0 0 24 24"><path d="M20 5v10H4m4-4-4 4 4 4"/></symbol>
+</defs>
+</svg>
+<canvas id="world"></canvas>
+<main id="menu">
+  <div id="photos"><img class="active" src="assets/hero.webp" alt=""><img src="assets/gt.webp" alt=""><img src="assets/gtr.webp" alt=""></div>
+  <div class="shade"></div>
+  <header>
+    <div class="place"><svg viewBox="0 0 66 34" fill="currentColor"><path d="M0 32 27 1l8 13 7-8 22 26H51L42 15l-6 7-9-12-14 16 11-7-8 13Zm23 0 6-10 5 6 7-6 5 10Z"/></svg><span>Dolomites</span><i></i> Italy</div>
+    <div class="btns">
+      <button id="sound" class="round" aria-label="Mute" title="Toggle sound (M)"><svg><use href="#volume"/></svg></button>
+      <button id="fullscreen" class="round" aria-label="Fullscreen" title="Fullscreen (F)"><svg><use href="#expand"/></svg></button>
+    </div>
+  </header>
+  <section id="main">
+    <h1 aria-label="Apex Pass"><svg class="title" viewBox="0 0 464 193" aria-hidden="true" fill="currentColor">
+      <g transform="translate(49 3) skewX(-14)" fill-rule="evenodd">
+        <path d="M0 88 34 0H86L105 88H72l-2.9-15H39l-5.3 15ZM46 53h20L61 21h-3Z"/>
+        <path d="M111 88V0h74c16 0 23 7 23 23v17c0 16-8 23-25 23h-40v25Zm32-46h25q8 0 8-7v-7q0-6-8-6h-25Z"/>
+        <path d="M215 0h87v22h-55v11h51v20h-51v12h55v23h-87Z"/>
+        <path d="M307 0h38l14 24 16-24h36l-33 42 31 46h-38l-15-26-18 26h-36l36-46Z"/>
+        <g transform="translate(1 96)" fill="var(--lime)">
+          <path d="M1 88V0h74q23 0 23 22v18q0 23-25 23H33v25Zm32-46h25q8 0 8-7v-7q0-6-8-6H33Z"/>
+          <path d="M86 88 120 0h52l19 88h-33l-2.9-15H125l-5.3 15Zm46-35h20l-5-32h-3Z"/>
+          <path id="letter" d="M197 88V65h55q5 0 5-5t-5-5l-33-4q-22-2-22-20v-9q0-22 24-22h65v22h-51q-6 0-6 5t6 5l32 4q22 2 22 20v10q0 22-24 22Z"/>
+          <use href="#letter" x="98"/>
+        </g>
+      </g>
+    </svg></h1>
+    <form id="signup">
+      <label id="signupLabel" for="handle">Choose a username</label>
+      <input id="handle" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Username" aria-describedby="hint">
+      <p id="hint">3–16 letters, numbers or underscores. Friends can find you by this name.</p>
+      <button class="slab primary" id="create">Create driver <svg><use href="#chev"/></svg><div class="slashes"></div></button>
+      <button id="recover" type="button">Use a recovery code</button>
+    </form>
+    <nav id="choices">
+      <button class="slab primary" id="start"><svg><use href="#play"/></svg>Play<div class="slashes"></div></button>
+      <button class="slab" id="friends"><svg><use href="#people"/></svg>Multiplayer <b id="badge" hidden></b></button>
+      <button class="slab" id="cars"><svg><use href="#garage"/></svg>Garage</button>
+      <button class="slab" id="options"><svg><use href="#settings"/></svg>Settings</button>
+    </nav>
+  </section>
+  <section id="garagePanel" hidden><button class="back" data-back><svg class="left"><use href="#chev"/></svg> Main menu</button><h2>Garage</h2>
+    <div id="carList"></div>
+    <div id="stats"></div><button id="drive" class="slab primary"><svg><use href="#play"/></svg>Play<div class="slashes"></div></button>
+  </section>
+  <footer>
+    <div class="navigation"><div><kbd>↑</kbd><kbd>↓</kbd><span>Navigate</span></div><div><kbd>Enter</kbd><span>Select</span></div></div>
+    <div id="picker">
+      <button class="round" id="prev" aria-label="Previous car"><svg class="left"><use href="#chev"/></svg></button>
+      <button id="selected" aria-live="polite" title="Open garage"><small id="brand">Chevrolet</small><strong id="model">Corvette C8</strong></button>
+      <button class="round" id="next" aria-label="Next car"><svg><use href="#chev"/></svg></button>
+      <div id="indicator"><i></i><i></i><i></i></div>
+    </div>
+  </footer>
+</main>
+<dialog id="lobby" aria-labelledby="lobbyTitle">
+  <div class="heading"><h2 id="lobbyTitle">Multiplayer</h2><button class="round" id="closeLobby" aria-label="Close multiplayer"><svg><use href="#close"/></svg></button></div>
+  <div id="account"><strong id="myName"></strong><button id="backup">Recovery code</button></div>
+  <div id="secret" hidden>Keep this code private. Anyone with it can access your driver profile.<code id="recoveryCode"></code></div>
+  <button class="slab primary" id="host"><svg><use href="#play"/></svg>Host drive<div class="slashes"></div></button>
+  <p>Up to 4 drivers. Your friends can join from their Multiplayer menu while you host.</p>
+  <form id="invite"><input id="searchName" aria-label="Friend’s username" placeholder="Friend’s username" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16"><button>Add friend</button></form>
+  <div role="status" id="feedback"></div>
+  <section id="roster"></section>
+</dialog>
+<section id="hud" hidden>
+  <div id="tags"></div>
+  <div id="onlineStatus" hidden></div>
+  <div id="timer"><b id="lap">LAP 01</b><time id="time">0:00.00</time><small id="best"></small></div>
+  <div class="btns hudButtons">
+    <button class="round" id="resetCar" aria-label="Reset car" title="Reset car (R)"><svg><use href="#reset"/></svg></button>
+    <button class="round" id="view" aria-label="Change camera" title="Camera (C)"><svg><use href="#camera"/></svg></button>
+    <button class="round" id="pauseGame" aria-label="Pause" title="Pause (Esc)"><svg><use href="#pause"/></svg></button>
+  </div>
+  <canvas id="map" width="460" height="460"></canvas>
+  <div id="speedDial"><div id="rev"></div><div><b id="gear">1</b><span id="speed">000</span><small id="unit">KM/H</small></div></div>
+  <div id="guide"><span><kbd>W A S D</kbd> Drive</span><span><kbd>Space</kbd> Handbrake</span><span><kbd>C</kbd> Camera</span><span><kbd>R</kbd> Reset</span></div>
+  <div id="toast" hidden></div>
+  <div id="touch">
+    <button data-key="ArrowLeft" aria-label="Turn left"><svg class="left"><use href="#chev"/></svg></button>
+    <button data-key="ArrowRight" aria-label="Turn right"><svg><use href="#chev"/></svg></button>
+    <i></i>
+    <button data-key="Space" aria-label="Handbrake">P</button>
+    <button data-key="ArrowDown" aria-label="Brake and reverse"><span class="brake"></span></button>
+    <button data-key="ArrowUp" aria-label="Accelerate"><span class="gas"></span></button>
+  </div>
+</section>
+<div id="overlay" hidden>
+  <section id="paused" hidden><h2>Paused</h2>
+    <button id="resume" class="slab primary"><svg><use href="#play"/></svg>Resume</button>
+    <button id="regroup" class="slab" hidden><svg><use href="#people"/></svg>Regroup</button>
+    <button id="restart" class="slab"><svg><use href="#reset"/></svg>Restart lap</button>
+    <button id="tune" class="slab"><svg><use href="#settings"/></svg>Settings</button>
+    <button id="quit" class="slab"><svg><use href="#home"/></svg>Main menu</button>
+  </section>
+  <section id="settingsPanel" hidden aria-label="Settings">
+    <div class="heading"><h2>Settings</h2><button class="round" aria-label="Close settings" data-back><svg><use href="#close"/></svg></button></div>
+    <div class="tabs"><button class="active" id="prefs">Game</button><button id="keys">Controls</button></div>
+    <div id="controls" hidden></div>
+    <div id="prefsList"></div>
+    <button id="done" class="slab primary" data-back>Done</button>
+  </section>
+  <section id="wait" hidden><div class="loader"></div><h3>Loading the pass</h3></section>
+  <section id="error" hidden><h2>Unable to start</h2><p id="reason"></p><button class="slab primary" data-back>Back to menu</button></section>
+</div>
+<script type="module" src="main.js"></script>
+</body></html>

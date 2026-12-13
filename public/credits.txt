@@ -1,0 +1,42 @@
+APEX PASS
+Art and asset notes
+
+This is an original single-player mountain driving game. The fictional 2.81 km loop takes inspiration from the Dolomites. The cars are handmade, simplified 3D interpretations. Vehicle figures and driving behavior are game settings.
+
+The website stores the artwork in the assets folder. The offline edition includes all artwork and dependencies in Apex Pass.html.
+
+Rendering and sound
+Three.js r169, MIT license. https://threejs.org
+The sound engine uses Web Audio oscillators, filters and noise.
+
+Type
+Inter, Archivo Black and Barlow Condensed, SIL Open Font License.
+Font and engine license texts are included in the game files.
+
+Textures
+Poly Haven, CC0. https://polyhaven.com/license
+Asphalt 02 • assets/asphalt.jpg and assets/asphalt-n.jpg • https://polyhaven.com/a/asphalt_02
+Rocky Terrain 02 • assets/alpine.jpg • https://polyhaven.com/a/rocky_terrain_02
+Aerial Grass Rock • assets/grass.jpg • https://polyhaven.com/a/aerial_grass_rock
+Aerial Rocks 02 • assets/granite.jpg and assets/granite-n.jpg • https://polyhaven.com/a/aerial_rocks_02
+
+Artwork
+The built-in ImageGen tool generated five images. The green Corvette photograph supplied with the brief was the reference for the main image. The other car images use the resulting main image as their backdrop.
+
+Final generation prompts
+
+assets/hero.webp
+Use case: ads-marketing. Create a cinematic premium motorsport photograph for a racing game's full bleed title screen backdrop. ULTRA WIDE 16:9 horizontal, 2048x1152. Use the attached photo only as the reference for the model, color and the front 3/4 angle of the sports car. A luminous, vivid metallic emerald / bright green Corvette C8 coupe, black gloss multi spoke wheels, sharply defined sculpted side air intake, deep dark glass, crisp cool white LED running lights lit, parked heroically in a low-angle front three-quarter view pointing left and slightly towards viewer, on dark gritty, lightly damp reflective asphalt mountain road on an epic alpine pass. Black splitter, a few beautiful raindrops and glowing highlights. IMPORTANT LAYOUT: car is on the RIGHT of the image, car center x=69%, wheels on ground at y=76%, entire car spans x=40% to 96%, show the whole car with space on right, car large and dominant. LEFT 38 percent empty dark atmospheric scenery for later type, shaded dark steep rock face and silhouetted fir trees at left. Behind the car is an enormous breathtaking view across a deep forested valley with a serpentine mountain switchback road, a simple guard rail, layers of hazy receding blue pine ridges and towering jagged glaciated snowcapped Italian Dolomite peaks sunlit gold on the right, wonderful peach and blue wispy dynamic sunset clouds. Warm golden late summer sun shining from behind a mountain in the distance at x=53% y=33%, streaks of soft light through the alpine mist, realistic orange lens flare and beautiful warm rim light on car, richly colored cool dark shadows and highlights on detailed asphalt in foreground. Natural dramatic teal & amber color grade, deep contrast, the green paint pops spectacularly, realistic reflections of trees and sky in the body paint. Top quality commercial automotive photography. No type, lettering, people, other cars, logos, watermarks, UI or overlays.
+
+assets/gt.webp
+Use case: precise-object-edit. In the attached game menu backdrop change ONLY the car. Replace the green Corvette and its green reflection with a gorgeous bright scarlet red Porsche 911 GT3 with black centerlock wheels and high black rear wing and its correct reflection. All other pixels must remain identical. Keep quiet dark LEFT area, photorealistic lighting, moody tones, golden highlights, droplets on car and daytime running LEDs on. Keep car in EXACTLY the same position, same size and same view, facing to the LEFT front three quarters, the entire car on RIGHT side of image filling from x=39 to 96 percent. Exact same road and mountains sunset landscape. No text or overlays. Wide 16:9 horizontal framing.
+
+assets/gtr.webp
+Use case: precise-object-edit. In the attached game menu backdrop change ONLY the car. Replace the green Corvette and its green reflection with a beautiful metallic electric blue Nissan GT-R R35 with anthracite wheels and raised rear spoiler, aggressive and sporty, and its correct reflection. All other pixels must remain identical. Keep quiet dark LEFT area, photorealistic lighting, moody tones, golden highlights, droplets on car and daytime running LEDs on. Keep car in EXACTLY the same position, same size and same view, facing to the LEFT front three quarters, the entire car on RIGHT side of image filling from x=39 to 96 percent. Exact same road and mountains sunset landscape. No text or overlays. Wide 16:9 horizontal framing.
+
+assets/sky.webp
+Use case: photorealistic-natural. Extra wide panoramic 3:1 aspect ratio, 3840x1280. An equirectangular spherical seamless 360 horizontal skybox panorama texture for use in a photorealistic mountain driving video game. ONLY LANDSCAPE, distant. Real photograph panorama from a summit in the Italian Alps at sunset. EXPANSIVE, vast sky occupies the entire upper 53 percent, top is deep blue lake blue clear sky, peach cirrus cloud wisps scattered and illuminated gold and peach clouds near horizon. A luminous low golden SUN just above rocky peaks at 58 percent from left, amber mist, soft beams of light going down past mountain layers. In the lower half, a continuous range full of monumental, dramatic, rugged snowy alpine peaks and illuminated craggy Dolomite rock spires, interspersed with dark receding layers of evergreen-covered deep valleys with cool blue haze and steep ridges. Beautiful snowfields with exposed granite crags. The mountain peaks are towering but end at 45 percent down the picture, valleys are hazy dark blue at the bottom. Pure nature. Cinematic color grading, deep blue and golden highlights, late afternoon alpine glow, sharp detailed photographic texture, natural. Level horizon. No foreground, groundplane, nearby objects, no roads or cars, no borders, text, watermarks or UI. Left and right edges connect seamlessly.
+
+assets/tree.webp
+Use case: photorealistic-natural. A single whole tall mature wild alpine Norway spruce tree in a photograph isolated on TRANSPARENT BACKGROUND, front view, as a naturalistic landscape game sprite. Tall and fairly slender and conical with irregular and delicate horizontal drooping branches, deep forest olive greens with highlights on the righthand side, subtle warm backlight on foliage edge, small amount of trunk visible at bottom, irregular natural ragged profile, intricate detail, photorealistic. Entire tree fills frame top to bottom. No ground or shadow, no grass, no labels. Portrait 1:2.
+
