@@ -160,7 +160,15 @@ function wheelAssembly(group,spinning,type,signX,rear){
  }
  batch(spinning);batch(group)
 }
-export function vehicle(type,environment){
+// Keep the same body profiles and lights, but simplify sub-pixel geometry
+// on other drivers. Each one can be reused by a subsequent race.
+const fineGrid=meshGrid,fineLine=line;
+export function vehicle(type,environment,rival=false){
+ const meshGrid=rival?(g,m,u,v,f)=>fineGrid(g,m,u>12?Math.ceil(u*.44):u,v>10?Math.ceil(v*.52):v,f):fineGrid;
+ const line=rival?(g,m,v,r=.01,loop=false)=>{
+  if(r<.005)return;
+  return add(g,new T.TubeGeometry(new T.CatmullRomCurve3(v.map(p=>new V(...p)),loop),max(6,Math.ceil(v.length*.75)),r,4,loop),m)
+ }:fineLine;
  const c8=type===0,gt=type===1,gtr=type===2;
  const root=new T.Group(),body=new T.Group(),wheels=[],flares=[];
  root.add(body);
@@ -250,16 +258,16 @@ export function vehicle(type,environment){
   let r=.383,d=min(abs(z-front),abs(z-rear));
   return d<r?.349+sqrt(max(0,r*r-d*d)):.136
  };
- const zs=[...new Set([...series(162,t=>mix(nose,tail,t)),...[front,rear].flatMap(a=>series(40,t=>a+.383*cos(PI*t)).concat([a-.3831,a+.3831]))])].sort((a,b)=>a-b);
+ const zs=[...new Set([...series(rival?68:162,t=>mix(nose,tail,t)),...[front,rear].flatMap(a=>series(rival?16:40,t=>a+.383*cos(PI*t)).concat([a-.3831,a+.3831]))])].sort((a,b)=>a-b);
  const cross=zs.map(z=>{
   let e=topY(z),b=min(archBase(z),e-.006),w=section(z)[0];
-  const arc=series(52,t=>{
+  const arc=series(rival?19:52,t=>{
    const p=deck(z,t);
    // Drop the floor inside the cabin below the seats and the window line.
    const inside=soft((z+.946)/.18)*soft(((c8?.72:1.29)-z)/.21)*soft((.855-t)/.11);
    p[1]-=.278*inside;return p
   });
-  const vertical=series(19,t=>side(1,z,mix(e,b,t))).slice(1);
+  const vertical=series(rival?9:19,t=>side(1,z,mix(e,b,t))).slice(1);
   const row=arc.concat(vertical),p=row.at(-1);
   row.push([p[0]-.009,b-.005,p[2]],[w-.065,b-.005,p[2]]);
   return [...row.slice(1).reverse().map(([x,y,z])=>[-x,y,z]),...row]
@@ -410,7 +418,17 @@ export function vehicle(type,environment){
   for(const z of [front,rear]){
    const back=z===rear,track=section(z)[0]-(back?.153:.133);
    const g=new T.Group(),roll=new T.Group();g.add(roll);root.add(g);g.position.set(s*track,back?.349:.34,z);
-   wheels.push({g,roll,steer:!back});wheelAssembly(g,roll,type,s,back);
+   wheels.push({g,roll,steer:!back});if(!rival)wheelAssembly(g,roll,type,s,back);
+   else{
+    const radius=back?.353:.344,half=back?.151:.128;
+    const disc=(m,r,d,w)=>{add(roll,new T.CylinderGeometry(r,r,w,22),m,d*s).rotation.z=PI/2};
+    disc(rubber,radius,0,half*2);disc(rim,.268,half,.012);disc(black,.24,half+.008,.008);
+    for(let i=0;i<5;i++){
+     const a=i*PI/5;
+     box(roll,steel,s*(half+.014),0,0,.01,.48,.024).rotation.x=a
+    }
+    batch(roll)
+   }
    // Continuous lips and shadowed wheel liners.
    const arch=t=>[z+.383*cos(PI*t),.349+.383*sin(PI*t)];
    line(body,seam,series(44,t=>S(...arch(t),-.006)),.013);line(body,paint,series(44,t=>S(...arch(t),.002)),.008);
@@ -717,7 +735,34 @@ export function vehicle(type,environment){
   }
  }
  batch(body);
- return {root,body,update(dt,v,turn,stop,sway,pitch){
+ if(rival)root.traverse(o=>{if(o.isMesh)o.castShadow=o.material===paint||o.material===rubber});
+ // At long range use the same roof and body contours with a handful of draw calls.
+ let far,near;
+ if(rival){
+  near=[...root.children];far=new T.Group();root.add(far);far.visible=false;
+  const rows=series(18,t=>{
+   const z=mix(nose,tail,t),w=section(z)[0],y=topY(z);
+   return [[-w*.89,.13,z],[-w,y,z],deck(z,-.72),deck(z,0),deck(z,.72),[w,y,z],[w*.89,.13,z]]
+  });
+  surface(far,paint,rows);
+  meshGrid(far,glazing,10,14,(u,v)=>canopy(mix(c0,c1,v),u*2-1));
+  meshGrid(far,paint,8,5,(u,v)=>canopy(mix(r0,r1,v),u*2-1,.014));
+  box(far,black,0,.39,0,1.76,.53,4.35);
+  for(const z of [nose,tail])box(far,paint,0,.46,z,1.8,z===tail?.68:.53,.054);
+  for(const sign of [-1,1]){
+   box(far,brake,sign*.59,.7,tail+.046,.56,.11,.035);
+   box(far,led,sign*.59,.56,nose-.04,.48,.074,.035);
+   for(const z of [front,rear])add(far,new T.CylinderGeometry(.35,.35,.29,10),rubber,sign*.85,.35,z).rotation.z=PI/2
+  }
+  if(!c8)box(far,carbon,0,gt?1.19:1.04,tail-.1,1.83,.07,.29);
+  batch(far);
+  far.traverse(o=>{if(o.isMesh)o.castShadow=false})
+ }
+ return {root,body,update(dt,v,turn,stop,sway,pitch,distance=0){
+   if(far){
+    const small=distance>(far.visible?47:54);
+    if(far.visible!==small){far.visible=small;for(const child of near)child.visible=!small}
+   }
    body.rotation.z=sway;body.rotation.x=pitch;brake.color.setHex(stop?0xff9271:0xff3120);
    for(let f of flares)f.material.opacity=stop?.98:.32;
    for(let w of wheels){w.roll.rotation.x-=v*dt/.345;if(w.steer)w.g.rotation.y=-turn*.39}
@@ -1091,5 +1136,3 @@ export function cockpit(environment,track){
   current.update(aspect,turn,speed,rpm,gear,cfg.units,dist,side,angle)
  }}
 }
-
-export const cabinNames = ['Corvette C8', '911 GT3', 'GT-R'];

@@ -210,3 +210,60 @@ h1{width:52dvh;margin:0 0 4dvh}.slab{font-size:clamp(17px,5.5dvh,24px)}
 @media(max-height:340px){.first h1{display:none}}
 @media(max-width:365px){#roster button{padding:0 7px}}
 
+
+/* Sprint event */
+#choices .slab{white-space:nowrap}
+.event{color:#fff;background:linear-gradient(145deg,#202a35fa,#0a1018 80%);padding:clamp(20px,4.2vw,34px);border:1px solid #ffffff26;border-radius:12px;width:min(490px,94vw);max-height:94dvh;touch-action:pan-y;overscroll-behavior:contain;box-shadow:0 20px 70px #0006}
+.event::backdrop{background:#010810ae;backdrop-filter:blur(11px)}
+.event h2{font-size:clamp(33px,6dvh,52px);letter-spacing:-.02em}
+.event .round{width:37px;font-size:19px}
+#course{display:flex;align-items:center;justify-content:space-between;margin:20px 0;padding:16px 21px;border-radius:5px;background-size:cover;background-position:center 55%;border-left:4px solid var(--lime)}
+#course>div{display:grid;gap:4px;text-shadow:0 2px 6px #000}
+#course small,#raceRecap{font:800 12px Inter;color:var(--lime);letter-spacing:.13em;text-transform:uppercase}
+#course strong{font:400 32px Cond;text-transform:uppercase}
+#course span{font-size:14px}
+#course svg{width:74px;height:86px;color:var(--lime);filter:drop-shadow(0 1px 5px #000);transform:rotate(23deg)}
+#raceForm,.split{display:grid;gap:20px}
+.split{grid-template-columns:1fr 1fr}
+#raceForm fieldset{margin:0;padding:0;border:0;min-width:0}
+#raceForm legend{font-weight:680;margin-bottom:9px;padding:0}
+.segments{display:flex;border-radius:5px;background:#060a1099;padding:4px;gap:3px;box-shadow:inset 0 0 0 1px #ffffff20}
+.segments label{flex:1;position:relative;cursor:pointer}
+.segments span{display:block;font:700 14px/40px Inter;text-align:center;border-radius:3px;color:#d6dbe2}
+.segments input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.segments input:hover+span{background:#ffffff16}
+.segments input:checked+span{background:var(--lime);color:#101800}
+.segments input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+.event .primary{margin:4px auto 0;width:96%;height:clamp(46px,7dvh,65px);font-size:25px;justify-content:center;gap:12px}
+#podium{text-align:center}
+#placing{margin:10px 0 0}
+#standings{margin:16px 0 22px}
+#standings>div{display:grid;align-items:center;grid-template-columns:25px 1fr 1.4fr auto;text-align:left;gap:7px;padding:12px 9px;border-bottom:1px solid #ffffff21;font-size:15px}
+#standings b{font:400 20px Sport}
+#standings small{color:#c3cdd5}
+#standings time{font-size:14px;letter-spacing:0}
+#standings .mine{background:#d2ff2914;color:var(--lime);box-shadow:inset 3px 0 var(--lime)}
+#leaveRace{margin-top:12px;padding:8px;font-weight:650}
+#leaveRace:hover{color:var(--lime)}
+#countdown{position:absolute;pointer-events:none;left:50%;top:32%;transform:translate(-50%,-50%);font:400 clamp(74px,17dvh,180px)/1 Sport;text-shadow:0 5px 25px #08101acc}
+#countdown.go{color:var(--lime)}
+#tags{pointer-events:none}
+#tags span.bot{box-shadow:inset 3px 0 var(--lime);background:#070c13c9;font:400 17px Cond;text-transform:uppercase;letter-spacing:.065em;padding:3px 10px}
+.racing #best{background:#0b121bd1;top:106%;padding:.4em .8em;left:0;font:400 clamp(17px,1.5vw,25px)/1 Cond;letter-spacing:.04em}
+.racing #guide{display:none!important}
+@media(min-aspect-ratio:9/10){body:not(.first) #main{transform:translateY(-49%)}body:not(.first) h1{width:min(31vw,49dvh);margin-bottom:4dvh}#choices{--slabh:min(6.6dvh,84px)}}
+@media(max-aspect-ratio:9/10){#choices{bottom:15%;gap:5px}#choices .slab{height:clamp(34px,5.55dvh,57px)}}
+@media(max-width:420px){.split{gap:10px}#course{padding:10px 13px}.event{padding:18px}.segments span{font-size:13px}#standings>div{gap:4px;font-size:14px;padding:10px 6px}#standings time{font-size:12px}#timer{font-size:17px}}
+@media(max-height:570px) and (orientation:landscape){
+ #choices{--slabh:8.8dvh;gap:1.35dvh}
+ body:not(.first) #main{transform:translateY(-43%)}
+ .event{padding:14px 22px;width:min(635px,94vw)}
+ #raceSetup[open]{display:grid;grid-template-columns:33% 1fr;gap:10px 18px}
+ #raceSetup .heading{grid-column:span 2}
+ #course{margin:0;flex-direction:column;justify-content:space-around;align-items:flex-start;padding:12px}
+ #course svg{align-self:center;height:62px}#course small{font-size:10px}
+ .event h2{font-size:31px}
+ #raceForm,.split{gap:10px}#raceForm legend{font-size:14px;margin-bottom:4px}
+ .segments span{line-height:32px}.event .primary{height:40px;font-size:21px}
+ #standings{margin:5px 0 10px}#standings>div{padding:5px 10px}#leaveRace{margin:2px 0 0}
+}

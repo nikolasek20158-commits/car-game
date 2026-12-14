@@ -1,18 +1,8 @@
 import * as T from './three.js';
 import {circuit,landscape,delta} from './road.js';
-import {vehicle,cockpit,cabinNames} from './car.js?v=interiors-5';
-
-// The menu preloads this module. Only mark the garage once both updated modules have loaded.
-if (typeof document !== 'undefined') {
- const garageButton = document.getElementById('cars');
- if (garageButton && !garageButton.querySelector('.interiors')) {
-  const marker=document.createElement('span');
-  marker.className='interiors';
-  marker.textContent='NEW';
-  marker.style.cssText='color:var(--lime);font:800 12px/1 Arial;letter-spacing:.08em;margin-left:auto';
-  garageButton.append(marker);
- }
-}
+import {vehicle,cockpit} from './car.js?v=race6';
+import {grid} from './race.js?v=race6';
+import {pushPose,samplePose} from './motion.js?v=race6';
 const {abs,sign,min,max,sin,cos,PI,floor}=Math,V=T.Vector3,clamp=T.MathUtils.clamp;
 const damp=(a,b,k,dt)=>T.MathUtils.lerp(a,b,1-Math.exp(-dt*k));
 const clock=t=>floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')+'.'+String(floor(t*100)%100).padStart(2,'0');
@@ -65,49 +55,52 @@ export async function init(cfg,keys,$,toast,save){
  probeCamera.update(renderer,scene);
  renderer.shadowMap.autoUpdate=true;renderer.autoClear=false;
  const cab=cockpit(probe.texture,track),rearCam=new T.PerspectiveCamera(36,384/112,.26,1250),garage=[];
- let showCabinTip=true;
  let current,model,sim,drag=null,spin=0,rise=0,frames=0,mirrorFrame=0,yaw=0;
  const map=$('map'),ctx=map.getContext('2d'),path=new Path2D();
  for(let i=0;i<track.len;i+=4){let p=track.q[i];path.lineTo(p.x,p.z)}path.closePath();
  const others=new Map(),pool=[[],[],[]];
- let partial=false;
+ let partial=false,race=null;
  function drop(name){
   const r=others.get(name);if(!r)return;
   r.tag.remove();scene.remove(r.car.root);pool[r.type].push(r.car);others.delete(name)
  }
  function clearPeers(){for(const name of others.keys())drop(name)}
- function receive(peers,rtt){
-  for(const name of others.keys())if(!peers.some(x=>x.name===name))drop(name);
-  for(const {name,pose,age} of peers){
-   const [dist,d,angle,v,turn,stop,type]=pose;
+ function addDriver(name,type,dist,d,angle,bot){
+  const car=pool[type].pop()||vehicle(type,probe.texture,true);
+  const tag=document.createElement('span');tag.textContent=name;tag.hidden=true;
+  if(bot)tag.className='bot';
+  $('tags').append(tag);scene.add(car.root);car.root.visible=false;
+  const r={car,type,tag,dist,d,angle,bot};
+  others.set(name,r);
+  return r
+ }
+ function receive(peers,rtt,live=false){
+  if(race)return;
+  const count=others.size;
+  if(!live)for(const name of others.keys())if(!peers.some(x=>x.name===name))drop(name);
+  const now=performance.now();
+  for(const p of peers){
+   const {name,pose}=p;
+   const [dist,d,angle,,,,type]=pose;
    if(others.get(name)?.type!==type)drop(name);
-   if(!others.has(name)){
-    const car=pool[type].pop()||vehicle(type,probe.texture);
-    const tag=document.createElement('span');tag.textContent=name;tag.hidden=true;$('tags').append(tag);
-    scene.add(car.root);car.root.visible=false;
-    others.set(name,{car,type,tag,dist,d,angle});
-   }
-   Object.assign(others.get(name),{pose,timestamp:performance.now()-age-Math.min(250,rtt*.5)})
+   const r=others.get(name)||addDriver(name,type,dist,d,angle);
+   pushPose(r,p,now,rtt,track.len,live)
   }
+  if(!!count!==!!others.size)resize()
  }
  function updatePeers(dt,p){
+  const now=performance.now();
   for(const r of others.values()){
-   const [dist,d,angle,v,turn,stop]=r.pose;
-   const age=(performance.now()-r.timestamp)/1000,lead=clamp(age,0,.52);
-   const target=dist+cos(angle)*v*lead;
-   const err=target-r.dist-Math.round((target-r.dist)/track.len)*track.len;
-   if(abs(err)>24){r.dist=target;r.d=d;r.angle=angle}
-   else{
-    r.dist+=err*(1-Math.exp(-dt*12));
-    r.d=damp(r.d,clamp(d+sin(angle)*v*min(.15,lead),-5.1,5.1),12,dt);
-    r.angle=damp(r.angle,angle,12,dt)
-   }
+   if(r.bot){
+    const b=r.bot;
+    r.dist=b.dist;r.d=b.d;r.angle=b.angle;r.turn=b.turn;r.v=b.v;r.stop=b.stop
+   }else samplePose(r,dt,now);
    const point=track.sample(r.dist,r.d),root=r.car.root;
    root.position.copy(point.p);root.position.y+=.016;
    root.rotation.set(Math.atan(point.slope*cos(r.angle)),-point.a-r.angle,0,'YXZ');
    const distance=point.p.distanceTo(p);
-   root.visible=distance<310&&distance>2.65&&point.p.distanceTo(camera.position)>2.35;
-   if(root.visible)r.car.update(dt,age>.65?0:v,turn,!!stop,0,0);
+   root.visible=distance<(cfg.quality?210:120)&&distance>1.92&&point.p.distanceTo(camera.position)>2.25;
+   if(root.visible)r.car.update(dt,r.v,r.turn,!!r.stop,-r.turn*.025,0,distance);
    const t=point.p.clone();t.y+=2.05+distance*.018;t.project(camera);
    r.tag.hidden=!root.visible||distance>120||t.z>=1||t.z<=-1||abs(t.x)>.96||abs(t.y)>.94;
    if(!r.tag.hidden)r.tag.style.transform='translate('+((t.x+1)*innerWidth/2)+'px,'+((1-t.y)*innerHeight/2)+'px) translate(-50%,-100%)'
@@ -129,7 +122,7 @@ export async function init(cfg,keys,$,toast,save){
    const q=r.car.root.position,dx=q.x-pos.x,dz=q.z-pos.z;
    const k=clamp(Math.hypot(dx,dz),18,132)/max(.001,Math.hypot(dx,dz));
    ctx.beginPath();ctx.arc(pos.x+dx*k,pos.z+dz*k,10,0,2*PI);
-   ctx.fillStyle='#57deff';ctx.strokeStyle='#05101c';ctx.lineWidth=4;ctx.stroke();ctx.fill()
+   ctx.fillStyle=r.bot?'#ff9b50':'#57deff';ctx.strokeStyle='#05101c';ctx.lineWidth=4;ctx.stroke();ctx.fill()
   }
   ctx.restore();
   ctx.beginPath();ctx.moveTo(0,-32);ctx.lineTo(22,23);ctx.lineTo(0,14);ctx.lineTo(-22,23);ctx.closePath();
@@ -137,19 +130,28 @@ export async function init(cfg,keys,$,toast,save){
  }
  function resize(){
   const ratio=innerWidth/innerHeight;
-  renderer.setPixelRatio(min(devicePixelRatio,[1,1.5,2][cfg.quality],Math.sqrt([1150000,2500000,5200000][cfg.quality]/(innerWidth*innerHeight))));
+  renderer.setPixelRatio(min(devicePixelRatio,[1,1.5,2][cfg.quality],Math.sqrt((race||others.size?[840000,1800000,3800000]:[1150000,2500000,5200000])[cfg.quality]/(innerWidth*innerHeight))));
   renderer.setSize(innerWidth,innerHeight,false);camera.aspect=ratio;camera.updateProjectionMatrix();renderer.shadowMap.enabled=cfg.quality>0;
   $('guide').style.display=innerWidth<1030?'none':'';
  }
  function reset(){
   Object.assign(sim,{v:0,d:1.75,angle:0,turn:0,drift:0,impact:0,pitch:0,sway:0,stop:false,slide:false,gear:1,rpm:960});
+  if(race)for(const b of race.bots)if(abs(b.dist-sim.dist)<5&&abs(b.d-sim.d)<2.1)sim.d=b.d>0?-2.4:2.4;
   drag=null;spin=rise=0;yaw=track.sample(sim.dist).a
  }
- function start(c,spawn){
-  clearPeers();partial=false;
+ function start(c,spawn,opts){
+  clearPeers();partial=false;race=null;
   if(model)scene.remove(model.root);current=c;
   model=garage[cfg.car]??=vehicle(cfg.car,probe.texture);scene.add(model.root);
   sim={dist:0,time:0,lap:1};reset();frames=0;if(spawn&&spawn[0]!==0)relocate(spawn[0],spawn[1]);
+  race=opts?grid(track,sim,cfg.car,opts):null;
+  $('hud').classList.toggle('racing',!!race);
+  $('countdown').hidden=!race;
+  if(race){
+   $('countdown').textContent='';
+   yaw=track.sample(sim.dist).a;
+   for(const b of race.bots)addDriver(b.name,b.type,b.dist,b.d,b.angle,b)
+  }
   $('guide').style.opacity=1;
   $('best').textContent=cfg.records[cfg.car]?'BEST   '+clock(cfg.records[cfg.car]):'';
   resize()
@@ -158,14 +160,40 @@ export async function init(cfg,keys,$,toast,save){
   const key=(a,b)=>keys.has(a)||keys.has(b),throttle=key('KeyW','ArrowUp'),brake=key('KeyS','ArrowDown'),hand=keys.has('Space');
   const dir=+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft');
   const s=sim,steps=max(1,Math.ceil(dt*120));
-  for(let i=0;i<steps;i++)advance(s,current,track,{throttle,brake,hand,dir},cfg.assist,dt/steps);
-  if(s.dist>=track.len-3){
+  const h=dt/steps;
+  for(let i=0;i<steps;i++){
+   if(!race||race.elapsed>=0){
+    const old=s.dist,side=s.d;
+    advance(s,current,track,{throttle,brake,hand,dir},cfg.assist,h);
+    if(race)for(const b of race.bots){
+     const x=b.dist-old,ds=x-Math.round(x/track.len)*track.len;
+     if(abs(ds)<4.7&&abs(b.d-s.d)<2.06&&abs(b.d-side)>=2.05){
+      s.d=side;s.angle*=.75
+     }else if(ds>=4.6&&ds<7&&abs(b.d-s.d)<2.04&&s.dist-old>ds-4.65+b.v*h){
+      s.dist=old+max(0,ds-4.65+b.v*h);s.v=min(s.v,b.v);s.impact=.22
+     }
+    }
+   }
+   if(race){race.tick(h);if(race.done)break}
+  }
+  if(race){
+   const t=race.elapsed,cd=$('countdown'),word=t<0?String(min(3,Math.ceil(-t))):'GO!';
+   cd.hidden=t>.8;
+   if(!cd.hidden&&cd.textContent!==word){
+    cd.textContent=word;cd.classList.toggle('go',t>=0);sound?.ping(t<0?465:930)
+   }
+   $('lap').textContent='LAP '+race.lap+'/'+race.laps;
+   $('time').textContent=clock(max(0,t));
+   $('best').textContent='POS  '+race.rank+' / '+(race.bots.length+1)
+  }else{
+   if(s.dist>=track.len-3){
    s.dist-=track.len;s.lap++;
    let best=cfg.records[cfg.car]||Infinity;
    if(!partial&&s.time<best){cfg.records[cfg.car]=s.time;save();$('best').textContent='BEST   '+clock(s.time)}
    if(partial){partial=false;toast('New lap')}else toast((s.time<best?'New best  ·  ':'Lap complete  ·  ')+clock(s.time),3700);s.time=0
   }
   $('lap').textContent='LAP '+String(s.lap).padStart(2,'0');$('time').textContent=clock(s.time);
+  }
   if(s.time>4)$('guide').style.opacity='0';
   const kmh=abs(s.v)*3.6,speed=Math.round(kmh*(cfg.units?.621371:1));
   const ratios=[70,118,166,212,261,321];
@@ -215,12 +243,7 @@ export async function init(cfg,keys,$,toast,save){
    renderer.clearDepth();renderer.render(cab.scene,cab.camera)
   }
   if(!map.hidden&&frames++%2===0)drawMap(p,heading);
-  if(showCabinTip){
-   showCabinTip=false;
-   const tip=cfg.camera===1 ? cabinNames[cfg.car]+' cockpit' :
-    matchMedia('(pointer: coarse)').matches ? 'New interiors · Tap the camera' : 'New interiors · Press C';
-   toast(tip,3600)
-  }
+  if(race?.done)return race
  }
  return {resize,frame,start,reset,pose,clearPeers,receive,relocate,orbit(x,y,first){
   if(first)drag={x,y,spin,rise};

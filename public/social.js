@@ -90,39 +90,72 @@ export function social($,cfg,getGame,state,start,toast){
  $('host').onclick=()=>launch(user.name);
  function leave(){
   if(!room)return;
-  const {ticket}=room;room=null;clearTimeout(timer);getGame()?.clearPeers();
+  const {ticket}=room;clearInterval(room.sender);room.socket?.close();room=null;clearTimeout(timer);getGame()?.clearPeers();
   $('onlineStatus').hidden=true;$('regroup').hidden=true;$('restart').hidden=false;
   api('leave',{ticket}).catch(()=>{})
  }
  let timer;
  async function enter(host){
   const data=await api('enter',{name:host,pose:[0,1.75,0,0,0,0,cfg.car]});
-  room={host,ticket:data.ticket,peers:[]};
+  room={host,ticket:data.ticket,peers:[],fresh:new Map()};
   $('onlineStatus').hidden=false;$('onlineStatus').textContent='Connecting…';
   $('restart').hidden=true;$('regroup').hidden=false;
   timer=setTimeout(sync,0);
   return data.spawn
+ }
+ function connect(snapshot){
+  if(snapshot.socket||performance.now()<(snapshot.retry||0)||!window.WebSocket)return;
+  const url=new URL('/drive-live',location.href);
+  url.protocol=location.protocol==='https:'?'wss:':'ws:';
+  let socket;
+  try{socket=new WebSocket(url)}catch{return}
+  snapshot.socket=socket;
+  socket.onopen=()=>{if(room===snapshot)socket.send(room.ticket);else socket.close()};
+  socket.onclose=()=>{
+   clearInterval(snapshot.sender);snapshot.socket=null;snapshot.retry=performance.now()+2400;
+   snapshot.fresh.clear()
+  };
+  socket.onmessage=({data})=>{
+   if(room!==snapshot)return;
+   if(data==='ready'){
+    let last=-Infinity;
+    snapshot.sender=setInterval(()=>{
+     const now=performance.now(),playing=state()==='playing';
+     if(room!==snapshot||socket.readyState!==1||socket.bufferedAmount>1024||!room.peers.length)return;
+     if(!playing&&now-last<240)return;
+     last=now;socket.send(JSON.stringify({pose:getGame().pose(playing),sent:Math.round(now)}))
+    },50);
+    return
+   }
+   const p=JSON.parse(data);
+   const peer=room.peers.find(x=>x.name===p.name);
+   if(!peer)return;
+   peer.pose=p.pose;snapshot.fresh.set(p.name,performance.now());
+   getGame().receive([p],0,true)
+  }
  }
  async function sync(){
   const snapshot=room;if(!snapshot)return;
   const {ticket,host}=room,playing=state()==='playing',game=getGame(),now=performance.now();
   let interval=230;
   try{
-   const {peers}=await api('sync',{ticket,pose:game.pose(playing)});
+   const {peers,live}=await api('sync',{ticket,pose:game.pose(playing)});
    if(snapshot!==room)return;
    const byName=(p,list)=>list.some(x=>x.name===p.name);
    for(const p of peers)if(!byName(p,room.peers))toast(p.name+' joined');
    for(const p of room.peers)if(!byName(p,peers))toast(p.name+' left');
+   if(live)connect(snapshot);
+   const fast=peers.length&&peers.every(p=>performance.now()-(snapshot.fresh.get(p.name)??-Infinity)<410);
    room.peers=peers;
    game.receive(peers,performance.now()-now);
-   $('onlineStatus').textContent=(host===user.name?'Hosting':host+'’s drive')+'  ·  '+(peers.length+1)+'/4';
-   interval=!playing?1500:peers.length?200:850
+   $('onlineStatus').textContent=(host===user.name?'Hosting':host+'’s drive')+'  ·  '+(peers.length+1)+'/4'+(fast?'  ·  Live':'');
+   interval=!playing?950:!peers.length?500:fast?630:105
   }catch(e){
    if(snapshot!==room)return;
    if(e.status===410||e.status===401){leave();toast('Drive ended · Continuing solo',4000);return}
    $('onlineStatus').textContent='Reconnecting…';interval=1600
   }
-  timer=setTimeout(sync,Math.max(45,interval-(performance.now()-now)))
+  timer=setTimeout(sync,Math.max(12,interval-(performance.now()-now)))
  }
  $('regroup').onclick=()=>{
   const peer=room?.peers.find(x=>x.lead)||room?.peers[0];

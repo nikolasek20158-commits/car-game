@@ -1,4 +1,5 @@
-import {social} from './social.js';
+import {social} from './social.js?v=race6';
+import {levels} from './race.js?v=race6';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const cars=[
  {brand:'Chevrolet',name:'Corvette C8',color:'#16dc46',power:495,top:312,accel:10.4,grip:1.04},
@@ -38,7 +39,7 @@ function ping(f){audio()?.ping(f)}
 function show(s){
  cancelAnimationFrame(animation);state=s;menuIndex=0;pressed.clear();all('.held').forEach(e=>e.classList.remove('held'));
  document.activeElement?.blur();if(s!=='playing')engine?.stop();
- $('menu').hidden=['playing','paused'].includes(s)||s==='settings'&&from==='paused';
+ $('menu').hidden=['playing','paused','results'].includes(s)||s==='settings'&&from==='paused';
  $('menu').inert=s!=='menu'&&s!=='garage';$('menu').classList.toggle('garage',s==='garage');
  $('main').hidden=s==='garage';$('garagePanel').hidden=s!=='garage';$('hud').hidden=s!=='playing';
  $('overlay').hidden=!['settings','paused','wait','error'].includes(s);
@@ -83,30 +84,79 @@ $('fullscreen').onclick=full;if(!document.fullscreenEnabled&&!document.documentE
 document.onfullscreenchange=()=>{$('fullscreen').querySelector('use').setAttribute('href',document.fullscreenElement?'#reduce':'#expand')};
 function back(){ping(390);if(state==='settings')show(from);else if(state==='playing')show('paused');else if(state==='paused')show('playing');else if(state!=='wait')show('menu')}
 all('[data-back]').forEach(e=>e.onclick=back);
-const loadModule=()=>load??=import('./sim.js');
+const loadModule=()=>load??=import('./sim.js?v=race6');
 const online=social($,cfg,()=>game,()=>state,start,toast);
-async function start(host){
+let raceOptions=null;
+const setup=$('raceSetup'),podium=$('podium');
+const options={level:1,count:3,laps:1,...cfg.race};
+function segments(container,key,values,base){
+ const row=$(container);
+ if(!Number.isInteger(options[key])||options[key]<base||options[key]>=values.length+base)options[key]=base;
+ values.forEach((value,i)=>{
+  const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
+  input.type='radio';input.name=key;input.value=base+i;input.checked=options[key]===base+i;
+  input.onchange=()=>{options[key]=base+i;lengthLabel();ping(480)};
+  span.textContent=value;label.append(input,span);row.append(label)
+ })
+}
+function lengthLabel(){
+ $('raceLength').textContent=(2.812*options.laps).toFixed(2)+' km  ·  '+options.laps+(options.laps===1?' lap':' laps')
+}
+segments('difficulty','level',levels,0);
+segments('rivals','count',[1,2,3],1);
+segments('laps','laps',[1,2,3],1);
+$('race').onclick=()=>{
+ ping();lengthLabel();$('raceCar').textContent=cars[cfg.car].name;
+ $('course').style.backgroundImage='linear-gradient(90deg, #091018ed, #08101b73 65%, #070c13d1),url('+all('#photos img')[cfg.car].src+')';
+ setup.showModal()
+};
+$('closeRace').onclick=()=>setup.close();
+$('raceForm').onsubmit=e=>{
+ e.preventDefault();cfg.race={...options};save();setup.close();start(null,cfg.race)
+};
+function results(race){
+ show('results');
+ ping(race.rank===1?950:505);
+ $('raceRecap').textContent=levels[race.level]+'  /  '+race.laps+(race.laps===1?' lap':' laps')+'  /  Dolomites';
+ $('placing').textContent=['Victory','2nd place','3rd place','4th place'][race.rank-1];
+ const list=$('standings');list.replaceChildren();
+ for(const [index,driver] of race.order().entries()){
+  const row=document.createElement('div'),num=document.createElement('b'),who=document.createElement('strong'),car=document.createElement('small'),time=document.createElement('time');
+  if(driver.name==='You')row.className='mine';
+  num.textContent=index+1;who.textContent=driver.name;car.textContent=cars[driver.type].name;
+  const total=Math.floor((driver.time??0)*100);
+  time.textContent=driver.time!=null?Math.floor(total/6000)+':'+((total%6000)/100).toFixed(2).padStart(5,'0'):Math.ceil(race.finish-driver.dist)+' m left';
+  row.append(num,who,car,time);list.append(row)
+ }
+ podium.showModal()
+}
+$('again').onclick=()=>{podium.close();start(null,raceOptions)};
+$('leaveRace').onclick=()=>{podium.close();show('menu')};
+podium.oncancel=()=>show('menu');
+async function start(host,opts=null){
  if(online.blocked())return;
  if(state==='wait')return;
  ping(330);show('wait');
  try{
   if(!game){const {init}=await loadModule();game=await init(cfg,pressed,$,toast,save)}
   const spawn=typeof host==='string'?await online.enter(host):null;
-  game.start(cars[cfg.car],spawn);$('toast').hidden=true;show('playing')
+  raceOptions=opts;
+  $('restartLabel').textContent=opts?'Restart race':'Restart lap';
+  game.start(cars[cfg.car],spawn,opts);$('toast').hidden=true;show('playing')
  }catch(e){online.leave();console.error(e);$('reason').textContent=e.message.includes('WebGL')?'This game needs WebGL 2. Try a browser with hardware acceleration enabled.':e.status?e.message:'Check your connection and try again. '+e.message;load=null;show('error')}
 }
 $('start').onclick=$('drive').onclick=start;$('resume').onclick=$('pauseGame').onclick=back;
-$('restart').onclick=start;$('quit').onclick=()=>{online.leave();ping(310);show('menu')};
+$('restart').onclick=()=>start(null,raceOptions);$('quit').onclick=()=>{online.leave();ping(310);show('menu')};
 $('resetCar').onclick=()=>{game.reset();toast('Back on the road')};
 $('view').onclick=()=>{cfg.camera=(cfg.camera+1)%3;update();toast(prefs[0][2][cfg.camera])};
 let last=0;
 function step(now){
  if(state!=='playing')return;
  let dt=Math.min(.09,Math.max(0,(now-last)/1000));last=now;
- game.frame(dt,engine);animation=requestAnimationFrame(step);
+ const done=game.frame(dt,engine);if(done){results(done);return}animation=requestAnimationFrame(step);
 }
 window.addEventListener('keydown',e=>{
- if(online.blocked())return;
+ if(online.blocked()||setup.open||podium.open||state==='results')return;
  const k=e.code,gameplay=state==='playing';
  if(e.ctrlKey||e.metaKey||e.altKey||state==='wait')return;
  if(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k)&&gameplay){e.preventDefault();pressed.add(k)}
@@ -130,6 +180,24 @@ window.addEventListener('keyup',e=>pressed.delete(e.code));
 function blur(){pressed.clear();game?.release();if(state==='playing')show('paused')}
 window.addEventListener('blur',blur);document.addEventListener('visibilitychange',()=>{if(document.hidden)blur()});
 window.addEventListener('resize',()=>{if(state==='playing')game?.resize()});
+// Driving uses pointer events, so the browser's separate touch gestures
+// can be cancelled here without dropping rapid presses or two-thumb input.
+document.documentElement.style.touchAction='manipulation';
+function stopDriveGesture(event){
+ if(state==='playing'&&event.cancelable)event.preventDefault();
+}
+for(const surface of [$('world'),$('touch')]){
+ surface.style.touchAction='none';
+ surface.style.webkitTouchCallout='none';
+ surface.style.webkitUserSelect='none';
+ for(const name of ['touchstart','touchmove','touchend','contextmenu']){
+  surface.addEventListener(name,stopDriveGesture,{capture:true,passive:false});
+ }
+}
+for(const name of ['gesturestart','gesturechange','gestureend','dblclick']){
+ document.addEventListener(name,stopDriveGesture,{capture:true,passive:false});
+}
+for(const button of all('#hud button'))button.style.touchAction='none';
 all('#touch button').forEach(b=>{
  const clear=()=>{pressed.delete(b.dataset.key);b.classList.remove('held')};
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pressed.add(b.dataset.key);b.classList.add('held')};

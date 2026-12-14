@@ -68,12 +68,12 @@ export async function drive(request,db){
   if(!poseOK(pose))return error('Invalid position.');
   const [write,list]=await db.batch([
    q('UPDATE drives SET updated=?,pose=? WHERE driver=? AND ticket=? AND updated>?',now,JSON.stringify(pose),id,ticket,cutoff),
-   q(`SELECT u.name,d.pose,d.updated,d.host=d.driver AS leader FROM drives m
+   q(`SELECT d.room,u.name,d.pose,d.updated,d.host=d.driver AS leader FROM drives m
      JOIN drives d ON m.room=d.room JOIN drivers u ON d.driver=u.id
      WHERE m.driver=? AND m.ticket=? AND d.updated>?`,id,ticket,cutoff)
   ]);
   if(!write.meta.changes||!list.results.some(r=>r.leader))return error('Drive ended.',410);
-  return reply({peers:list.results.filter(r=>r.name!==me.name).map(r=>({name:r.name,age:Math.max(0,now-r.updated),lead:r.leader,pose:JSON.parse(r.pose)}))});
+  return reply({self:me.name,channel:list.results[0].room,now,peers:list.results.filter(r=>r.name!==me.name).map(r=>({name:r.name,stamp:r.updated,age:Math.max(0,now-r.updated),lead:r.leader,pose:JSON.parse(r.pose)}))});
  }else if(!['register','list'].includes(action))return error('Unknown action.');
  const list=await q(`SELECT u.name, CASE WHEN f.accepted=1 THEN 'friend' WHEN f.sender=? THEN 'sent' ELSE 'incoming' END AS status,
   CASE WHEN f.accepted=1 AND d.updated>? AND d.host=d.driver THEN 1 ELSE 0 END AS hosting
