@@ -1,6 +1,18 @@
 import * as T from './three.js';
 import {circuit,landscape,delta} from './road.js';
-import {vehicle,cockpit} from './car.js';
+import {vehicle,cockpit,cabinNames} from './car.js?v=interiors-5';
+
+// The menu preloads this module. Only mark the garage once both updated modules have loaded.
+if (typeof document !== 'undefined') {
+ const garageButton = document.getElementById('cars');
+ if (garageButton && !garageButton.querySelector('.interiors')) {
+  const marker=document.createElement('span');
+  marker.className='interiors';
+  marker.textContent='NEW';
+  marker.style.cssText='color:var(--lime);font:800 12px/1 Arial;letter-spacing:.08em;margin-left:auto';
+  garageButton.append(marker);
+ }
+}
 const {abs,sign,min,max,sin,cos,PI,floor}=Math,V=T.Vector3,clamp=T.MathUtils.clamp;
 const damp=(a,b,k,dt)=>T.MathUtils.lerp(a,b,1-Math.exp(-dt*k));
 const clock=t=>floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')+'.'+String(floor(t*100)%100).padStart(2,'0');
@@ -52,7 +64,8 @@ export async function init(cfg,keys,$,toast,save){
  renderer.autoClear=true;renderer.shadowMap.autoUpdate=false;
  probeCamera.update(renderer,scene);
  renderer.shadowMap.autoUpdate=true;renderer.autoClear=false;
- const cab=cockpit(),rearCam=new T.PerspectiveCamera(36,384/112,.26,1250),garage=[];
+ const cab=cockpit(probe.texture,track),rearCam=new T.PerspectiveCamera(36,384/112,.26,1250),garage=[];
+ let showCabinTip=true;
  let current,model,sim,drag=null,spin=0,rise=0,frames=0,mirrorFrame=0,yaw=0;
  const map=$('map'),ctx=map.getContext('2d'),path=new Path2D();
  for(let i=0;i<track.len;i+=4){let p=track.q[i];path.lineTo(p.x,p.z)}path.closePath();
@@ -194,11 +207,20 @@ export async function init(cfg,keys,$,toast,save){
   }
   renderer.clear();renderer.render(scene,camera);
   $('hud').classList.toggle('cabin',cfg.camera===1);
+  $('speedDial').hidden=cfg.camera===1&&innerHeight>=440;
+  map.hidden=cfg.camera===1&&aspect>=1.64&&others.size===0;
+  $('guide').hidden=cfg.camera===1;
   if(cfg.camera===1){
-   cab.update(aspect,s.turn,speed,s.rpm,gear,cfg,new V(-sin(heading+.24),1,-cos(heading+.24)));
+   cab.update(aspect,s.turn,speed,s.rpm,gear,cfg,new V(-sin(heading+.24),1,-cos(heading+.24)),s.dist,s.d,s.angle);
    renderer.clearDepth();renderer.render(cab.scene,cab.camera)
   }
-  if(frames++%2===0)drawMap(p,heading)
+  if(!map.hidden&&frames++%2===0)drawMap(p,heading);
+  if(showCabinTip){
+   showCabinTip=false;
+   const tip=cfg.camera===1 ? cabinNames[cfg.car]+' cockpit' :
+    matchMedia('(pointer: coarse)').matches ? 'New interiors · Tap the camera' : 'New interiors · Press C';
+   toast(tip,3600)
+  }
  }
  return {resize,frame,start,reset,pose,clearPeers,receive,relocate,orbit(x,y,first){
   if(first)drag={x,y,spin,rise};
